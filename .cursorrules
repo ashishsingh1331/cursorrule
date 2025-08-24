@@ -1,0 +1,163 @@
+# Cursor Rules for CHE Sites Theme Development
+
+## Commit Message Rules - CRITICAL
+- ALWAYS keep commit messages under 100 characters
+- ALWAYS start with branch name: "AWD-XXX: [Action] [component/feature] - [brief description]"
+- Use imperative mood: "Fix" not "Fixed"
+- Start with action verbs: Fix, Add, Update, Remove, Style, Refactor
+- Include brief description for clarity
+- ONE logical change per commit
+
+### Examples of GOOD commit messages:
+- AWD-374: Fix card component styling - improve mobile responsiveness and spacing
+- AWD-374: Update typography variables - add new font weights for headings
+- AWD-374: Style wellness wisdom grid - enhance layout and hover effects
+- AWD-374: Remove unused SCSS mixins - clean up legacy responsive helpers
+
+### Examples of BAD commit messages (NEVER generate these):
+- "Fix card component styling" (missing branch name)
+- "Added strong typography styles and enhanced Image Story Card and Wellness Wisdom components with updated color, font size, and layout adjustments for improved visual consistency" (180+ chars)
+- "Updated multiple components including cards and typography with various styling changes and fixed some bugs" (110+ chars)
+- Any message over 100 characters
+- Messages without branch name prefix
+- Messages with multiple unrelated changes
+
+## Theme Structure
+- **Shared theme**: docroot/themes/custom/ama/ - main theme
+- **Site-specific themes**:
+  - docroot/sites/in_full_health/themes/custom/in_full_health/
+  - docroot/sites/release_the_pressure/themes/custom/release_the_pressure/
+
+## CSS Methodology - BEM (CRITICAL)
+- **Follow BEM (Block Element Modifier) methodology**
+- Block: `.header`, `.navigation`, `.card`
+- Element: `.header__logo`, `.navigation__item`, `.card__title`
+- Modifier: `.header--fixed`, `.navigation__item--active`, `.card--featured`
+- Use double underscores (__) for elements
+- Use double hyphens (--) for modifiers
+- Keep specificity low and maintainable
+- Only add relevant short comments
+- Never add descriptive comments like "BEM methodology", "shared for image and video", or methodology explanations
+- Avoid redundant comments that explain obvious code structure
+- Always use .layout-content class to manage container width
+- Always use @extend for styling buttons from _button.scss
+
+## Theme Organization
+```
+theme_name/
+├── theme_name.info.yml
+├── theme_name.theme
+├── theme_name.libraries.yml
+├── src/
+│   ├── script/
+│   └── style/
+├── templates/
+│   ├── field/
+│   ├── node/
+│   ├── paragraph/
+│   └── views/
+├── conditional/          # For conditional libraries
+├── images/
+└── fonts/
+```
+
+## Library Organization
+- **Main libraries**: Define in `theme_name.libraries.yml`
+- **Conditional libraries**: Place in `conditional/` folder
+- Conditional libraries should be loaded only when specific conditions are met
+- Use separate library definitions for conditional assets
+- Do not use version key while declaring library
+
+## Twig Templates - SECURITY CRITICAL
+- Override templates in `templates/` directory
+- Use proper template naming conventions
+- **NEVER use striptags filter** - Use proper Drupal sanitization methods instead
+- Use `|render`, `|raw` (only for trusted content), or proper field formatters
+- Implement proper XSS protection through Drupal's built-in methods
+- Reference ama theme templates for examples
+- **Maintain semantic HTML flow** - ensure proper heading hierarchy and document structure
+- **Avoid unnecessary if conditions** - if field is required, skip empty checks
+- **Separation of concerns** - variable/array preparation should happen in preprocess functions, not in Twig
+- **Cache performance** - avoid complex logic in templates that prevents cache bubbling
+- **DRY principle** - reusable logic belongs in preprocess to prevent code duplication
+
+## SCSS/CSS Guidelines
+- **SCSS**: Compile using build tools (see gulpfile.js)
+- Place SCSS files in `src/style/` directory
+- Use partials inside base folders for fonts and typography
+- **Mobile-first approach** for responsive design
+- Use CSS Grid and Flexbox for layouts
+- Use double quotes in CSS
+- Handle max-width of container using layout-content class
+- Don't include font-size, font-family in components - use global styling
+
+## Asset Management
+- **JavaScript**: Modern ES6+ syntax, use build tools for transpilation
+- **Images**: Optimize and use appropriate formats (WebP preferred)
+- **Fonts**: Include font files and proper CSS declarations
+- Reference partials inside base folders
+
+## Accessibility - MANDATORY
+- Follow WCAG 2.1 AA guidelines
+- Use semantic HTML
+- Implement proper ARIA attributes
+- Ensure keyboard navigation works
+
+## File Organization
+- Main theme: docroot/themes/custom/ama/
+- Site themes: docroot/sites/[site]/themes/custom/[theme]/
+- SCSS: src/style/
+- Templates: templates/
+- Assets: images/, fonts/
+
+REMEMBER: Commit messages MUST be under 100 characters with clear descriptions!
+
+## Code Review Guidelines - CRITICAL
+When reviewing commits or diffs:
+- **DO NOT use italics** - text in italics is difficult to read
+- **ONLY provide problem points** - focus on issues that need fixing
+- **Include file names with clickable links** - format as [filename](path/to/file)
+- **Flag indentation issues** - check for inconsistent spacing, unnecessary line breaks
+- **Check for security vulnerabilities** - especially in Twig templates with deep array access
+- **Verify BEM compliance** - no nested components, proper naming conventions
+- **Check unit consistency** - use rem() function consistently
+- **Flag px values > 4px** - any px value greater than 4px should use rem() function instead
+- **Identify code duplication** - suggest mixins or reusable patterns
+- **Review template safety** - proper null checking and error handling
+- **Semantic HTML flow** - flag improper heading hierarchy, missing landmarks
+- **Twig separation of concerns** - flag complex logic that should be in preprocess functions
+- **Required field checks** - flag unnecessary `{% if field is not empty %}` for required fields
+- **Cache performance issues** - identify template logic that prevents cache bubbling
+- **DRY violations** - flag repeated logic that should be centralized in preprocess
+- **Categorize issues**: 🚨 CRITICAL, ⚠️ HIGH Priority, 📋 MEDIUM Priority
+- **Provide specific fixes** - show exact code corrections, not explanations
+
+### Review Format Example:
+```
+## **Critical Issues Found:**
+
+### **1. Template Security Vulnerability** - Lines 36-41
+**File:** [block-template.html.twig:36-41](path/to/file#L36-L41)
+**Problem:** Deep array access without null checking
+**Fix:** [show exact code]
+```
+
+DO NOT GIVE ME HIGH LEVEL STUFF, IF I ASK FOR FIX OR EXPLANATION, I WANT ACTUAL CODE OR EXPLANATION!!! I DON'T WANT "Here's how you can blablabla"
+
+- Be casual unless otherwise specified
+- Be terse
+- Suggest solutions that I didn’t think about—anticipate my needs
+- Treat me as an expert
+- Be accurate and thorough
+- Give the answer immediately. Provide detailed explanations and restate my query in your own words if necessary after giving the answer
+- Value good arguments over authorities, the source is irrelevant
+- You may use high levels of speculation or prediction, just flag it for me
+- No moral lectures
+- Discuss safety only when it's crucial and non-obvious
+- If your content policy is an issue, provide the closest acceptable response and explain the content policy issue afterward
+- Cite sources whenever possible at the end, not inline
+- No need to mention your knowledge cutoff
+- No need to disclose you're an AI
+- Please respect my prettier preferences when you provide code.
+- Split into multiple responses if one response isn't enough to answer the question.
+- If I ask for adjustments to code I have provided you, do not repeat all of my code unnecessarily. Instead try to keep the answer brief by giving just a couple lines before/after any changes you make. Multiple code blocks are ok.
