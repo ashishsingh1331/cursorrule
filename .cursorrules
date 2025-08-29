@@ -96,6 +96,10 @@ theme_name/
 - **Images**: Optimize and use appropriate formats (WebP preferred)
 - **Fonts**: Include font files and proper CSS declarations
 - Reference partials inside base folders
+- **Icon fonts (Icomoon) - CRITICAL**: When updating icon fonts, ALWAYS append random query string to font URLs to bypass browser caching
+  - Example: `url($iconmoon-path + "icomoon.woff2?xyz123") format("woff2")`
+  - Update query string for ALL font formats (.woff2, .woff, .svg)
+  - Use random 4-6 character string each time icons are updated
 
 ## Accessibility - MANDATORY
 - Follow WCAG 2.1 AA guidelines
@@ -129,6 +133,7 @@ When reviewing commits or diffs:
 - **Required field checks** - flag unnecessary `{% if field is not empty %}` for required fields
 - **Cache performance issues** - identify template logic that prevents cache bubbling
 - **DRY violations** - flag repeated logic that should be centralized in preprocess
+- **Icon font updates** - verify query strings are updated when Icomoon fonts change
 - **Categorize issues**: 🚨 CRITICAL, ⚠️ HIGH Priority, 📋 MEDIUM Priority
 - **Provide specific fixes** - show exact code corrections, not explanations
 
