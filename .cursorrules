@@ -39,7 +39,6 @@
 - Only add relevant short comments
 - Never add descriptive comments like "BEM methodology", "shared for image and video", or methodology explanations
 - Avoid redundant comments that explain obvious code structure
-- Always use .layout-content class to manage container width
 - Always use @extend for styling buttons from _button.scss
 
 ## Theme Organization
@@ -80,6 +79,10 @@ theme_name/
 - **Separation of concerns** - variable/array preparation should happen in preprocess functions, not in Twig
 - **Cache performance** - avoid complex logic in templates that prevents cache bubbling
 - **DRY principle** - reusable logic belongs in preprocess to prevent code duplication
+- **ALWAYS use double quotes** - Use double quotes (`"`) for all strings in Twig templates, not single quotes (`'`)
+  - Example: `attributes.addClass("highlight")` NOT `attributes.addClass('highlight')`
+  - Example: `{{ "Read More"|t }}` NOT `{{ 'Read More'|t }}`
+  - Example: `content|without("field_name")` NOT `content|without('field_name')`
 
 ## SCSS/CSS Guidelines
 - **SCSS**: Compile using build tools (see gulpfile.js)
@@ -88,24 +91,37 @@ theme_name/
 - **Mobile-first approach** for responsive design
 - Use CSS Grid and Flexbox for layouts
 - Use double quotes in CSS
+- **ALWAYS use double quotes** - Use double quotes (`"`) for all strings in SCSS, not single quotes (`'`)
+  - Example: `@include media-min("tablet")` NOT `@include media-min('tablet')`
+  - Example: `url("../../images/logo.png")` NOT `url('../../images/logo.png')`
 - Handle max-width of container using layout-content class
 - Don't include font-size, font-family in components - use global styling
+- **SCSS nesting**: Use `&` selector for pseudo-classes instead of repeating selectors (e.g., `&:hover` not `.class:hover`)
+- **NO direct px values** - Always use rem() function for all measurements
+- **Z-index standardization** - Use structured scale (10, 20, 30 or 100, 200, 300) for consistent layering
 
 ## Asset Management
 - **JavaScript**: Modern ES6+ syntax, use build tools for transpilation
 - **Images**: Optimize and use appropriate formats (WebP preferred)
 - **Fonts**: Include font files and proper CSS declarations
 - Reference partials inside base folders
-- **Icon fonts (Icomoon) - CRITICAL**: When updating icon fonts, ALWAYS append random query string to font URLs to bypass browser caching
-  - Example: `url($iconmoon-path + "icomoon.woff2?xyz123") format("woff2")`
-  - Update query string for ALL font formats (.woff2, .woff, .svg)
-  - Use random 4-6 character string each time icons are updated
+- **Performance**: Debounce resize handlers and other frequent events to prevent excessive calls
+- **Memory leak prevention** - CRITICAL: Always clean up event listeners in Drupal behaviors using `detach` method
+  - Store event handler functions as properties on the behavior object
+  - Remove event listeners in `detach(context, settings, trigger)` when `trigger === "unload"`
+  - Never attach document-level event listeners without cleanup
+- **Null checks** - Always check for null/undefined before accessing DOM elements or object properties
+  - Use early return pattern: `if (!element) { return; }`
+  - Prevents runtime errors and improves code reliability
 
 ## Accessibility - MANDATORY
 - Follow WCAG 2.1 AA guidelines
 - Use semantic HTML
 - Implement proper ARIA attributes
 - Ensure keyboard navigation works
+- **Keyboard navigation** - All interactive elements must be accessible via Tab key
+- **Focus management** - Dropdown menus must open/close with keyboard focus events
+- **Screen reader support** - Use proper ARIA attributes for dynamic content
 
 ## File Organization
 - Main theme: docroot/themes/custom/ama/
@@ -125,15 +141,27 @@ When reviewing commits or diffs:
 - **Check for security vulnerabilities** - especially in Twig templates with deep array access
 - **Verify BEM compliance** - no nested components, proper naming conventions
 - **Check unit consistency** - use rem() function consistently
-- **Flag px values > 4px** - any px value greater than 4px should use rem() function instead
+- **Flag ALL px values** - NO direct px values allowed, always use rem() function
+- **SCSS nesting violations** - flag repeated selectors that should use `&` nesting
+- **Z-index inconsistencies** - flag random z-index values, enforce structured scale
 - **Identify code duplication** - suggest mixins or reusable patterns
+- **Flag repetitive/redundant code** - highlight duplicate properties, unnecessary repetition, extra spacing
 - **Review template safety** - proper null checking and error handling
 - **Semantic HTML flow** - flag improper heading hierarchy, missing landmarks
 - **Twig separation of concerns** - flag complex logic that should be in preprocess functions
 - **Required field checks** - flag unnecessary `{% if field is not empty %}` for required fields
 - **Cache performance issues** - identify template logic that prevents cache bubbling
 - **DRY violations** - flag repeated logic that should be centralized in preprocess
-- **Icon font updates** - verify query strings are updated when Icomoon fonts change
+- **Performance issues** - flag unoptimized event handlers (resize, scroll) that need debouncing
+- **Memory leaks** - flag event listeners that are never cleaned up, especially document-level listeners
+  - Must implement `detach` method in Drupal behaviors to remove listeners
+  - Store handler functions as behavior properties for proper cleanup
+- **Null/undefined checks** - flag missing null checks before DOM element access or property access
+  - Use early return: `if (!element) { return; }`
+- **Accessibility violations** - flag missing keyboard navigation, focus management, or ARIA attributes
+- **Quote style violations** - flag single quotes (`'`) in Twig templates and SCSS, must use double quotes (`"`)
+  - Twig: `attributes.addClass("highlight")` NOT `attributes.addClass('highlight')`
+  - SCSS: `@include media-min("tablet")` NOT `@include media-min('tablet')`
 - **Categorize issues**: 🚨 CRITICAL, ⚠️ HIGH Priority, 📋 MEDIUM Priority
 - **Provide specific fixes** - show exact code corrections, not explanations
 
